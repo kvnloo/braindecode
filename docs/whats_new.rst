@@ -111,6 +111,9 @@ Requirements
 Bug fixes
 ==========
 
+- :func:`braindecode.training.szcore_event_scores` clamps negative event offsets at 0 instead of
+  wrapping them with negative slicing, which marked nearly the whole recording as detected and
+  turned pre-recording hypotheses into false true positives (by `Kevin Rajan`_).
 - :class:`braindecode.modules.CAT` and :class:`braindecode.modules.CATLite`, used by :class:`braindecode.models.AttentionBaseNet`,
   no longer return ``nan`` for a window with a very strong artifact, a constant input or a single time step, nor for
   ordinary input in ``float16`` or ``bfloat16`` (:gh:`1985` by `Sinhal Joshi`_).
@@ -4099,3 +4102,4 @@ Authors
 .. _Wang Chenzhang: https://github.com/heitiane-wcz
 .. _Ranjan Sharma: https://github.com/Konseptt
 .. _Sinhal Joshi: https://github.com/Zephyr4772
+.. _Kevin Rajan: https://github.com/kvnloo

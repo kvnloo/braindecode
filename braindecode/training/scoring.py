@@ -948,7 +948,7 @@ def szcore_event_scores(
     )
 
     def span(onset, offset):
-        return slice(max(0, round(onset * fs)), round(offset * fs))
+        return slice(max(0, round(onset * fs)), max(0, round(offset * fs)))
 
     # Merged gaps stay in the mask: a gap inside a tolerance window is a detection.
     hyp_mask = np.zeros(n, dtype=bool)

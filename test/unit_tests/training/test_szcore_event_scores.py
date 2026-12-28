@@ -117,3 +117,23 @@ def test_reference_past_recording_end_is_missed():
     scores = szcore_event_scores([(4000, 4010)], [], 3600)
     assert (scores["n_ref_events"], scores["tp"], scores["fp"]) == (1, 0, 0)
     assert scores["sensitivity"] == 0
+
+
+def test_negative_offset_hypothesis_does_not_wrap():
+    # A hypothesis ending before t=0 must not wrap via Python negative slicing
+    # and mark [0, n + stop) as detected.
+    scores = szcore_event_scores([(1800, 1860)], [(-10, -2)], 3600)
+    assert (scores["n_ref_events"], scores["tp"], scores["fp"]) == (1, 0, 1)
+    assert scores["sensitivity"] == 0
+    assert scores["precision"] == 0
+    assert scores["f1"] == 0
+
+    # With a genuine detection elsewhere, a pre-recording hypothesis still
+    # counts as a false positive instead of seeing detected[0:-20].any().
+    with_hit = szcore_event_scores([(1800, 1860)], [(-10, -2), (1800, 1860)], 3600)
+    assert (with_hit["n_ref_events"], with_hit["tp"], with_hit["fp"]) == (1, 1, 1)
+
+    # A hypothesis starting before t=0 and extending into the recording keeps
+    # its in-bounds portion.
+    straddling = szcore_event_scores([(10, 40)], [(-10, 5)], 3600)
+    assert (straddling["n_ref_events"], straddling["tp"], straddling["fp"]) == (1, 1, 0)
